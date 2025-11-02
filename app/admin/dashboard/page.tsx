@@ -7,10 +7,10 @@ import { redirect } from 'next/navigation';
 import React from 'react'
 
 const Dashboard = async() => {
-  const { user } = await validateRequest();
-	if (!user) {
-		return redirect("/login");
-	}
+  // const { user } = await validateRequest();
+	// if (!user) {
+	// 	return redirect("/login");
+	// }
   return (
     <div>
       <AdminDashboard />

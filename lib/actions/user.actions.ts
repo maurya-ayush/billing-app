@@ -14,8 +14,8 @@ export const createUser = async (userData: User) => {
 
 	const passwordHash = await hash(password, {
 		// recommended minimum parameters
-		memoryCost: 19456,
-		timeCost: 2,
+		memoryCost: 4096,
+		timeCost: 3,
 		outputLen: 32,
 		parallelism: 1
 	});
