@@ -1,0 +1,122 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String      @id
+  name       String
+  phone      String
+  email      String      @unique
+  password   String
+  role       Role        @default(USER)
+  sessions   Session[]
+  userDetail UserDetail?
+  jobs       Job[]
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(references: [id], fields: [userId], onDelete: Cascade)
+}
+
+model UserDetail {
+  id                    String  @id @default(uuid())
+  birhtDate             String
+  gender                Gender
+  address               String
+  imageUrl              String?
+  companyName           String?
+  emergencyContactName  String
+  emergencyContactPhone String
+  userId                String  @unique
+  user                  User    @relation(fields: [userId], references: [id])
+}
+
+model Job {
+  id              String            @id @default(uuid())
+  clientName      String
+  clientPhone     String
+  title           String
+  jobType         String
+  description     String
+  schedule        DateTime
+  address         String
+  jobstatus       Status
+  onSiteName      String
+  onSitePhone     String
+  onSiteEmail     String
+  interpreterTeam InterpreterTeam?
+  userId          String
+  user            User              @relation(fields: [userId], references: [id])
+  jobExpenses     JobExpenses?
+}
+
+model Team {
+  id       String  @id @default(uuid())
+  userId   String  @unique
+  name     String
+  email    String  @unique
+  phone    String
+  imageUrl String?
+}
+
+model InterpreterTeam {
+  id     String  @id @default(uuid())
+  name   String
+  phone  String
+  userId String? @unique
+  jobId  String  @unique
+  job    Job     @relation(fields: [jobId], references: [id])
+}
+
+model JobExpenses {
+  id                         String   @id @default(uuid())
+  jobId                      String   @unique
+  clientName                 String
+  startime                   DateTime
+  endtime                    DateTime
+  setupHours                 Float?
+  drivingMiles               Int?
+  milesRate                  Float
+  tolls                      Float?
+  parking                    Float?
+  publicTransit              Float?
+  cab                        Float?
+  companyBus                 Float?
+  carRentalFuel              Float?
+  airfare                    Float?
+  lodging                    Float?
+  meals                      Float?
+  spcialExpenses             Float?
+  specialExpensesDescription String?
+  noteToAccountant           String?
+  job                        Job      @relation(fields: [jobId], references: [id])
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum Status {
+  ASSIGNMENT
+  CLIENT_OUT_OF_OFFICE
+  ORGANIATION_HOLIDAY
+  NOT_AVAILABLE_FOR_JOB
+  CANCELED
+  COMPLETED
+}
